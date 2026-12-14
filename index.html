@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ayudante Deckers</title>
+<meta name="claude:search" content="Ayudante para preparar y jugar partidas del juego de mesa cooperativo Deckers, siguiendo su manual. Lista de preparación paso a paso según jugadores, SMC y variantes, y un panel de partida con ciclos, fases, turnos de cada Decker, tirada de aparición de chispas y calculadora de Infectar. Incluye una referencia rápida de acciones, chispas, guardianes y aclaraciones.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE mesa de juego: claro, directo, en español; términos del manual en inglés entre paréntesis
+   IDEA el manual: banda naranja, cabeceras grafito, colores de los cinco servidores
+   PICTURE en Jugar, el hexágono del espacio generado por los dados, grande; en Preparar, la red de colores y la lista
+   COLOUR fondo claro gris papel / noche grafito, naranja del manual como acento, colores de servidor solo para servidores
+   TYPE Saira Condensed (rótulos) + Source Sans 3 */
+:root{color-scheme:light dark;--bg:light-dark(#f3f3f1,#15181c);--ink:light-dark(#191c20,#e9ebee);--mute:light-dark(#555c66,#a3aab4);--line:light-dark(#d3d6da,#2e343c);--panel:light-dark(#ffffff,#1e2329);--head:light-dark(#252c35,#0c0f12);--or:#f5a623;--ord:light-dark(#a56300,#f5b544);--r:#d8382f;--b:#2a86d1;--g:#36a147;--y:#e2b000;--p:#9b3fb8;--k:#2b2b2b;--w:#e8e8e8}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}html{scroll-padding-top:72px}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Saira Condensed",sans-serif;font-weight:800;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,5.5vw,52px)}h2{font-size:28px;margin:0 0 12px}h3{font-size:21px;margin:0 0 6px}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--head);color:#f2f2f2;padding:22px max(4vw,16px) 18px;border-top:10px solid var(--or)}
+header p{margin:6px 0 0;color:#c8ccd2;max-width:66ch}
+.srv{display:flex;gap:6px;margin-top:14px}
+.srv i{width:30px;height:34px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+nav{position:sticky;top:0;z-index:5;background:var(--or);display:flex;gap:2px;padding:0 max(4vw,16px);overflow-x:auto}
+nav button{background:none;border:0;color:#1b1b1b;font:800 19px "Saira Condensed",sans-serif;padding:12px 16px;cursor:pointer;border-bottom:4px solid transparent;flex:none;min-height:48px}
+nav button[aria-selected=true]{border-color:#1b1b1b}
+main{padding:22px max(4vw,16px) 60px}
+section[hidden]{display:none}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));align-items:start}
+.cols{display:grid;gap:18px;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
+label{font-weight:600}
+select,input[type=number]{font:16px "Source Sans 3",sans-serif;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+input[type=number]{width:5.2em}
+button{font:700 16px "Source Sans 3",sans-serif;min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button.pri{background:var(--head);color:#fff;border-color:var(--head)}
+:root:not([data-theme=light]) button.pri{background:var(--or);color:#1b1b1b;border-color:var(--or)}
+@media(prefers-color-scheme:light){:root:not([data-theme=dark]) button.pri{background:var(--head);color:#fff;border-color:var(--head)}}
+button:focus-visible,input:focus-visible,select:focus-visible,nav button:focus-visible{outline:3px solid var(--ord);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.f{display:grid;gap:4px}
+.chk{display:flex;gap:10px;align-items:flex-start;min-height:44px;padding:6px 0;font-weight:400;cursor:pointer}
+.chk input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--ord)}
+.chk.done span{color:var(--mute);text-decoration:line-through}
+.note{font-size:15px;color:var(--mute);margin:4px 0 0}
+.tip{border-inline-start:5px solid var(--or);background:light-dark(#fff4e0,#2a2418);padding:10px 14px;border-radius:0 8px 8px 0;margin:10px 0}
+.warn{border-inline-start:5px solid var(--r);background:light-dark(#fde9e7,#2c1b1a);padding:10px 14px;border-radius:0 8px 8px 0;margin:10px 0}
+.step h3{display:flex;gap:10px;align-items:baseline}
+.step h3 small{font:600 15px "Source Sans 3",sans-serif;color:var(--mute)}
+.deck{display:flex;flex-wrap:wrap;gap:8px}
+.pill{display:inline-flex;align-items:center;gap:8px;border:2px solid var(--line);border-radius:999px;padding:6px 14px 6px 8px;min-height:44px;background:var(--panel);cursor:pointer;font-weight:700}
+.pill[aria-pressed=true]{border-color:var(--ink)}
+.dot{width:20px;height:20px;border-radius:50%;flex:none;display:inline-block;vertical-align:-4px}
+.hex{width:22px;height:24px;display:inline-block;vertical-align:-5px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.c-r{background:var(--r)}.c-b{background:var(--b)}.c-g{background:var(--g)}.c-y{background:var(--y)}.c-p{background:var(--p)}.c-k{background:var(--k);box-shadow:inset 0 0 0 2px #777}.c-w{background:var(--w);box-shadow:inset 0 0 0 2px #888}
+.lvl{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px;margin:8px 0 4px}
+.lvl div{padding:8px 10px;border-radius:8px;border:2px solid var(--line);font-weight:700;text-align:center}
+.lvl .cur{border-color:var(--ink);background:light-dark(#fff,#2a3038)}
+.lvl .ok{opacity:.55}
+.cu{color:#b5651d}.ag{color:light-dark(#6d7680,#b9c1c9)}.au{color:light-dark(#9a7400,#e8c34a)}
+.phase{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.phase button{flex:1 1 100px;padding:8px 6px}
+.phase button[aria-pressed=true]{background:var(--or);color:#1b1b1b;border-color:var(--or)}
+.turns{display:grid;gap:8px}
+.tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 10px;border:2px solid var(--line);border-radius:10px}
+.tr.act{border-color:var(--ink)}
+.pips{display:flex;gap:6px}
+.pips button{width:44px;padding:0;font-size:18px}
+.pips button.on{background:var(--ink);color:var(--bg)}
+.big{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center}
+.bighex{width:clamp(120px,22vw,190px);aspect-ratio:.87;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);display:grid;place-items:center;font:800 clamp(56px,9vw,90px)/1 "Saira Condensed",sans-serif;color:#fff;background:#59606a;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+.rolls{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.rolls span{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:8px;padding:4px 10px;font-weight:700}
+.calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px}
+.calc .f{grid-template-columns:minmax(0,1fr) auto;align-items:center;min-height:48px}
+.res{font:800 26px "Saira Condensed",sans-serif}
+.bar{height:16px;border-radius:8px;background:var(--line);overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;background:var(--r)}
+.ref h3{margin-top:4px}.ref ul{margin:6px 0 0;padding-inline-start:20px}.ref li{margin:3px 0}
+table{border-collapse:collapse;width:100%}th,td{text-align:start;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.scroll{overflow-x:auto}
+footer{color:var(--mute);font-size:14px;padding:0 max(4vw,16px) 30px}
+@media(prefers-reduced-motion:no-preference){.bighex{transition:background .25s}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>Deckers · ayudante de partida</h1>
+<p>Preparación paso a paso y guía de cada ciclo según el manual oficial (Rulebook EU v1.0). Elige Deckers y SMC una vez: la lista y el panel de juego se adaptan.</p>
+<div class="srv" aria-hidden="true"><i class="c-r"></i><i class="c-b"></i><i class="c-g"></i><i class="c-y"></i><i class="c-p"></i></div>
+</div></header>
+<nav role="tablist" aria-label="Secciones">
+<button role="tab" id="t-prep" aria-controls="prep" aria-selected="true">Preparar</button>
+<button role="tab" id="t-play" aria-controls="play" aria-selected="false">Jugar</button>
+<button role="tab" id="t-ref" aria-controls="ref" aria-selected="false">Reglas rápidas</button>
+<button role="tab" id="t-smc" aria-controls="smc" aria-selected="false">SMC y Deckers</button>
+</nav>
+<main><div class="wrap">
+
+<section id="prep" role="tabpanel" aria-labelledby="t-prep">
+<div class="cols">
+<div class="card">
+<h2>La partida</h2>
+<label class="chk"><input type="checkbox" id="first"><span><b>Primera partida</b> (red fija del manual, Alpha-Moby, objetivos fijos, solo Deckers principales sin morado)</span></label>
+<p style="margin:10px 0 6px;font-weight:600">Deckers (1 por color, de 1 a 4)</p>
+<div class="deck" id="pick"></div>
+<p class="note">Cada perfil es de doble cara: elige la cara principal o la alternativa en la tarjeta.</p>
+<div id="sides"></div>
+<div class="row" style="margin-top:12px">
+<div class="f"><label for="smcSel">SMC</label><select id="smcSel"></select></div>
+</div>
+<p style="margin:12px 0 4px;font-weight:600">Ciclos de la carta SMC (“Cycles &amp; Setup”)</p>
+<div class="row">
+<div class="f"><label for="nCu" class="cu">Cobre</label><input type="number" id="nCu" min="0" max="5"></div>
+<div class="f"><label for="nAg" class="ag">Plata</label><input type="number" id="nAg" min="0" max="5"></div>
+<div class="f"><label for="nAu" class="au">Oro</label><input type="number" id="nAu" min="1" max="5"></div>
+</div>
+<p class="note">Copia los tres números de la carta del SMC elegido. Alpha-Moby: 1 · 1 · 1.</p>
+<p style="margin:12px 0 0;font-weight:600">Variantes (p. 23)</p>
+<label class="chk"><input type="checkbox" id="vFrag"><span>Servidores fragmentados</span></label>
+<label class="chk"><input type="checkbox" id="vPack"><span>Paquetes (packet tokens)</span></label>
+<div class="f"><label for="vUp">SMC mejorado</label><select id="vUp"><option value="">No</option><option value="2.0">2.0</option><option value="2.1">2.1</option></select></div>
+<div class="row" style="margin-top:14px"><button id="reset">Reiniciar lista</button><button class="pri" id="goPlay">Empezar partida →</button></div>
+</div>
+<div class="card" id="steps"></div>
+</div>
+</section>
+
+<section id="play" role="tabpanel" aria-labelledby="t-play" hidden>
+<div class="cols">
+<div>
+<div class="card">
+<h2 id="cycTitle">Ciclo 1</h2>
+<div class="lvl" id="lvl"></div>
+<div class="phase" id="phases"></div>
+<div id="phaseBody"></div>
+</div>
+</div>
+<div style="display:grid;gap:18px">
+<div class="card">
+<h2>Aparición de chispas (Spawn)</h2>
+<div class="big">
+<div class="bighex" id="hex">?</div>
+<div>
+<div class="row">
+<div class="f"><label for="spK"><span class="dot c-k"></span> Negras</label><input type="number" id="spK" min="0" max="9"></div>
+<div class="f"><label for="spW"><span class="dot c-w"></span> Blancas</label><input type="number" id="spW" min="0" max="9"></div>
+</div>
+<p class="note" id="spNote"></p>
+<div class="row" style="margin-top:8px"><button class="pri" id="roll">Tirar dados</button><button id="roll1">Una tirada</button></div>
+</div>
+</div>
+<div class="rolls" id="rolls"></div>
+<p class="note">Coloca cada chispa una a una y comprueba transformación (3 chispas → guardián) y explosión (chispa entra con guardián) antes de la siguiente. Cara del avatar en el dado de servidor = servidor del Decker activo.</p>
+</div>
+<div class="card">
+<h2>Infectar (Infect)</h2>
+<div class="calc">
+<div>
+<h3 style="color:var(--r)">Valor de infección <small class="note">dado rojo</small></h3>
+<div class="f"><label for="iCmd">Comandos rojos pagados</label><input type="number" id="iCmd" min="0" max="12"></div>
+<div class="f"><label for="iPrg">Programas rojos en el espacio</label><input type="number" id="iPrg" min="1" max="3"></div>
+<label class="chk"><input type="checkbox" id="iIns"><span>Instalación roja en el espacio (+4)</span></label>
+<div class="f"><label for="iAdj">Instalaciones rojas adyacentes</label><input type="number" id="iAdj" min="0" max="6"></div>
+<label class="chk"><input type="checkbox" id="iOsh"><span>Oshin Noro está en el espacio (+1)</span></label>
+<div class="f"><label for="iX">Otros modificadores</label><input type="number" id="iX" min="-9" max="9"></div>
+</div>
+<div>
+<h3>Resistencia <small class="note">dado negro</small></h3>
+<div class="f"><label for="rSp">Chispas en el espacio</label><input type="number" id="rSp" min="0" max="2"></div>
+<label class="chk"><input type="checkbox" id="rGu"><span>Guardián en el espacio (+4)</span></label>
+<div class="f"><label for="rAdj">Guardianes adyacentes</label><input type="number" id="rAdj" min="0" max="6"></div>
+<div class="f"><label for="rX">Otros modificadores</label><input type="number" id="rX" min="-9" max="9"></div>
+</div>
+</div>
+<p style="margin:12px 0 0">Probabilidad de ganar (infección <b>mayor</b> que resistencia): <span class="res" id="pWin"></span></p>
+<div class="bar"><i id="pBar"></i></div>
+<div class="row"><button class="pri" id="iRoll">Tirar los dos dados</button><span id="iOut" style="font-weight:700"></span></div>
+<p class="note">Gana: quita todas las piezas del SMC del espacio. Empate o pierde: quita 1 programa rojo. En el ataque del SMC no se pagan comandos (pon 0) y se repite hasta que el espacio quede sin chispas/guardianes o sin programas rojos.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section id="ref" role="tabpanel" aria-labelledby="t-ref" hidden>
+<div class="grid ref" id="refGrid"></div>
+</section>
+
+<section id="smc" role="tabpanel" aria-labelledby="t-smc" hidden>
+<div class="grid ref" id="smcGrid"></div>
+</section>
+
+</div></main>
+<footer><div class="wrap">Basado en <i>Deckers Rulebook EU v1.0</i> (Richard Wilkins, Deep Print Games 2025). Ayuda no oficial. Los datos que cambian por carta (ciclos, chispas por nivel, objetivos) se leen de tus cartas.</div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const COL={r:'rojo',b:'azul',g:'verde',y:'amarillo',p:'morado'};
+const SRV={r:'Rojo',b:'Azul',g:'Verde',y:'Amarillo',p:'Morado'};
+const DECK={
+ r:{a:'Oshin Noro',ab:'+1 a cualquier valor de Infectar en el espacio de su avatar o fantasma, siempre (también en el ataque del SMC).'},
+ g:{a:'Monty Quantum',ab:'Con su avatar en un espacio con programa o instalación verde puede hacer fantasma de su acción a cualquier espacio de la red con instalación verde, o a cualquier espacio de un servidor que tenga programa verde.'},
+ y:{a:'Tilda Sweet',ab:'Necesita menos comandos para subir programas amarillos (no cambia la subida mejorada de las instalaciones).'},
+ b:{a:'Hettie Magnetic',ab:'Al moverse puede llevar 1 programa adicional de cualquier color o 1 chispa, además de los 3 programas iguales.'},
+ p:{a:'Rupert Stanz',ab:'El único que puede poner programas morados en juego (Subir, Modificar o efectos de colocar).'}
+};
+const ALTS='Cara alternativa (según tu tarjeta): Tokyo Black, Kelly Nexus, Techno Twins, Angel Nitrate o Leiko Mori (morado). Su habilidad está en la tarjeta; aclaraciones en “SMC y Deckers”.';
+// dice: both | srv (solo dado de servidor) | blk (solo dado negro) | none
+const SMC={
+ alpha:{n:'Alpha-Moby',d:'both',setup:'1 chispa negra en cada espacio del servidor morado y 1 chispa negra en la entrada de cada Decker.',sp:'Inicio de turno: el Decker activo pone 1 chispa negra en su espacio. En el ciclo de cobre no aparecen chispas en la fase de aparición.',cyc:[1,1,1],spawn:[0,1,1]},
+ viking:{n:'Viking',d:'both',sp:'Durante la aparición, los guardianes solo explotan hacia espacios impares (también con la habilidad de Angel). Fuera de la aparición, explosión normal.'},
+ spider:{n:'Spider',d:'srv',sp:'No se tira el dado negro: la chispa va al espacio del servidor tirado indicado en la carta (el que tenga menos piezas indicadas, desempate al número más bajo). Ojo a su efecto de fin de turno en espacios abiertos.'},
+ sentinel:{n:'Sentinel',d:'blk',sp:'No se tira el dado de servidor: cada chispa va al espacio tirado del servidor del Decker activo. Hay que cumplir TODOS los objetivos o se pierde. Sustituye el Infectar automático del ataque del SMC por su regla especial.'},
+ glom:{n:'Glom',d:'srv',sp:'Todos los programas de la preparación (4e y 5b) se colocan VERDES. Las chispas aparecen en el espacio de número más bajo con menos programas verdes del servidor tirado. Tus programas verdes están a salvo en el ataque del SMC. Vigila su efecto de fin de turno.'},
+ mother:{n:'Mother',d:'both',sp:'Empiezas con muchas chispas en la red. Inicio de turno: pon 1 chispa negra en tu espacio de entrada.'},
+ logi:{n:'Logi',d:'none',sp:'No se tiran dados en la aparición: las chispas aparecen según su regla especial y son BLANCAS, no negras.'}
+};
+const LV=[['cu','Cobre'],['ag','Plata'],['au','Oro']];
+const PH=['1. Intel','2. Comandos','3. SMC','4. Refresco'];
+const D0={first:true,dk:['r','b'],side:{},smc:'alpha',cyc:[1,1,1],vFrag:false,vPack:false,vUp:'',done:{},c:0,ph:0,turns:{},act:'r',spawn:{},inf:{iCmd:1,iPrg:1,iAdj:0,iX:0,rSp:0,rAdj:0,rX:0}};
+let S;try{S=Object.assign(structuredClone(D0),JSON.parse(localStorage.getItem('deckers')||'{}'))}catch(e){S=structuredClone(D0)}
+const save=()=>{try{localStorage.setItem('deckers',JSON.stringify(S))}catch(e){}};
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hx=c=>`<span class="hex c-${c}"></span>`, dt=c=>`<span class="dot c-${c}"></span>`;
+const name=c=>S.side[c]==='alt'?`Decker ${COL[c]} (alternativo)`:DECK[c].a;
+
+/* ---------- PREPARAR ---------- */
+function steps(){
+ const f=S.first,n=S.dk.length,sm=SMC[f?'alpha':S.smc],home=S.dk.map(c=>hx(c)+' '+SRV[c]).join(', ');
+ const blue=5-n;
+ const glom=!f&&S.smc==='glom';
+ return [
+ ['1','Preparar la mesa',[
+  ['1a','Pon las dos cajas cajón como reserva y los 3 dados (rojo, negro y de servidor) al alcance de todos.'],
+  ['1b','Elige al azar quién recibe la ficha de <b>Decker activo</b>.'],
+  ['1c',f?'SMC: <b>Alpha-Moby</b> (primera partida). Devuelve el resto de cartas SMC a la caja.':`SMC: <b>${sm.n}</b>${S.vUp?` y su carta mejorada <b>${S.vUp}</b> al lado`:''}. Devuelve el resto de cartas SMC a la caja.`],
+  ['1d','Pon la ayuda “Sequence of Play” junto a la carta SMC.']]],
+ ['2','Mazo de objetivos',[
+  ['2a',S.vUp&&!f?'Separa las 4 cartas de objetivo de <b>Mother’s Ghost</b>: elige una al azar, déjala aparte para el fondo del mazo y devuelve las otras 3.':'Devuelve a la caja las 4 cartas de objetivo de <b>Mother’s Ghost</b>.'],
+  ...(f?[['2b','Coge <b>404 Not Found</b> (cobre), <b>Neural Matrix</b> (plata) y <b>HackMan</b> (oro).']]:[
+  ['2b','Separa los objetivos en tres pilas: cobre, plata y oro.'],
+  ['2c','Baraja cada pila con la cara “Goal” hacia arriba (Success/Fail oculto).'],
+  ['2d',`Roba de cada pila lo que indica la carta SMC: <b class="cu">${S.cyc[0]} cobre</b>, <b class="ag">${S.cyc[1]} plata</b>, <b class="au">${S.cyc[2]} oro</b>.`]]),
+  ['2e','Apila con “Goal” arriba: oro abajo, plata en medio, cobre encima'+(S.vUp&&!f?', y la carta de Mother’s Ghost debajo de todo (último ciclo de oro extra).':'.')],
+  ['2f','Deja el mazo junto a la carta SMC. <b>No</b> hagas aún ningún SETUP de las cartas.'],
+  ['2g','Devuelve el resto de objetivos a la caja.']]],
+ ['3','Crear la red',f?[
+  ['3','Monta la red como el dibujo de la p. 7: servidores rojo y morado arriba a la izquierda, amarillo arriba a la derecha, azul a la derecha y verde abajo; todos con la cara de un solo color y los números en la misma orientación.']]:[
+  ['3a','Baraja las 5 cartas de servidor.'],
+  ['3b',`Empezando por el Decker activo, por turnos roba una carta y coloca su loseta ${S.vFrag?'por la cara <b>multicolor</b> (fragmentada; el color de cada loseta es el de su espacio 6)':'por la cara <b>de un solo color</b>'}. Cada loseta tras la primera toca a las ya puestas con al menos <b>dos espacios</b>; se permiten huecos; los números con la misma orientación.`],
+  ['3c','Devuelve las cartas de servidor a la caja.']]],
+ ['4','Cada Decker se prepara',[
+  ['4a',`Perfiles: ${S.dk.map(c=>dt(c)+' '+esc(name(c))).join(' · ')}.`+(f?' (Primera partida: solo caras principales.)':'')],
+  ['4b','Coge tu avatar, tu ficha de fantasma y tu mazo de comandos básico de tu color (15 cartas con el icono de color abajo a la derecha).'],
+  ['4c','Baraja tu mazo y déjalo boca abajo a la izquierda de tu perfil.'],
+  ['4d',`Pon el avatar con su peana en tu <b>espacio de entrada</b> (espacio 6 de tu servidor). Servidores propios: ${home}.`],
+  ['4e',glom?'Pon 1 programa en tu espacio de entrada: con <b>Glom</b> se coloca <b>verde</b>, sea cual sea tu tipo inicial.':'Pon 1 programa de tu <b>tipo inicial</b> (arriba a la derecha del perfil) en tu espacio de entrada.'+(S.dk.includes('p')?' Leiko Mori elige su tipo inicial justo ahora.':'')],
+  ['4f','Coge una ayuda “Commands &amp; Actions”.']]],
+ ['5','Pasos finales',[
+  ['5a','Sigue el SETUP de la izquierda de la carta SMC'+(sm.setup?`: ${sm.setup}`:'.')+(S.vUp&&!f?' Aplica también el de la carta mejorada.':'')],
+  ['5b',blue>0?`Pon <b>${blue}</b> programas ${glom?'<b>verdes</b> (Glom)':'azules '+dt('b')} repartidos como queráis por la red (uno por servidor sin avatar).`:'Todos los servidores tienen avatar: no se ponen programas azules.'],
+  ['5c','Baraja todas las cartas avanzadas como mazo de mejoras y revela 4 en fila: la zona de mejoras.'],
+  ['5d','Cada Decker roba una mano de 5 cartas.'],
+  ...(S.vPack?[['P','Paquetes: baraja las 10 fichas boca abajo y pon una boca arriba en cada espacio 2 y 5. Pon 1 chispa negra en cada espacio con paquete que no tenga ya chispa o guardián (si se acaban, cógelas de espacios sin paquete). Deja las 7 cartas de reglas a mano.']]:[])]]
+ ];
+}
+function renderPrep(){
+ $('#first').checked=S.first;
+ const opts=S.first?['r','g','y','b']:['r','g','y','b','p'];
+ S.dk=S.dk.filter(c=>opts.includes(c));
+ $('#pick').innerHTML=opts.map(c=>`<button class="pill" data-c="${c}" aria-pressed="${S.dk.includes(c)}">${dt(c)}${COL[c]}</button>`).join('');
+ $('#sides').innerHTML=S.first?'':`<p class="note">${ALTS}</p>`+S.dk.map(c=>`<label class="chk"><input type="checkbox" data-side="${c}" ${S.side[c]==='alt'?'checked':''}><span>${dt(c)} Usar cara alternativa (en vez de ${DECK[c].a})</span></label>`).join('');
+ $('#smcSel').innerHTML=Object.entries(SMC).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('');
+ $('#smcSel').value=S.first?'alpha':S.smc;$('#smcSel').disabled=S.first;
+ if(S.first)S.cyc=[1,1,1];
+ ['nCu','nAg','nAu'].forEach((id,i)=>{$('#'+id).value=S.cyc[i];$('#'+id).disabled=S.first});
+ $('#vFrag').checked=S.vFrag;$('#vPack').checked=S.vPack;$('#vUp').value=S.vUp;
+ ['vFrag','vPack','vUp'].forEach(id=>$('#'+id).disabled=S.first);
+ const st=steps();let tot=0,dn=0;
+ const body=st.map(([n,t,items])=>`<div class="step" style="margin-bottom:14px"><h3>${n}. ${t}</h3>`+items.map(([k,txt])=>{tot++;const d=!!S.done[k];if(d)dn++;return `<label class="chk ${d?'done':''}"><input type="checkbox" data-k="${k}" ${d?'checked':''}><span><b>${k}</b> · ${txt}</span></label>`}).join('')+'</div>').join('');
+ $('#steps').innerHTML=`<h2>Preparación <small class="note" style="font:600 16px 'Source Sans 3'">${dn}/${tot}</small></h2>`+
+  (S.dk.length>2?'<div class="tip">El manual recomienda aprender a 1 o 2 jugadores antes de jugar a 3 o 4.</div>':'')+body+
+  `<div class="tip">Al empezar: el primer Decker activo <b>no</b> hace la aparición de chispas en su primer turno.</div>`;
+}
+$('#pick').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;const c=b.dataset.c;
+ if(S.dk.includes(c)){if(S.dk.length>1)S.dk=S.dk.filter(x=>x!==c)}else if(S.dk.length<4)S.dk.push(c);
+ if(!S.dk.includes(S.act))S.act=S.dk[0];save();renderAll()});
+$('#sides').addEventListener('change',e=>{const c=e.target.dataset.side;if(!c)return;S.side[c]=e.target.checked?'alt':'pri';save();renderAll()});
+$('#steps').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;S.done[k]=e.target.checked;save();renderPrep()});
+$('#first').addEventListener('change',e=>{S.first=e.target.checked;if(S.first){S.smc='alpha';S.vFrag=S.vPack=false;S.vUp='';S.dk=S.dk.filter(c=>c!=='p');if(!S.dk.length)S.dk=['r']}save();renderAll()});
+$('#smcSel').addEventListener('change',e=>{S.smc=e.target.value;if(SMC[S.smc].cyc)S.cyc=[...SMC[S.smc].cyc];save();renderAll()});
+['nCu','nAg','nAu'].forEach((id,i)=>$('#'+id).addEventListener('change',e=>{S.cyc[i]=Math.max(i==2?1:0,Math.min(5,+e.target.value||0));save();renderAll()}));
+$('#vFrag').addEventListener('change',e=>{S.vFrag=e.target.checked;save();renderPrep()});
+$('#vPack').addEventListener('change',e=>{S.vPack=e.target.checked;save();renderAll()});
+$('#vUp').addEventListener('change',e=>{S.vUp=e.target.value;save();renderAll()});
+$('#reset').addEventListener('click',()=>{S.done={};save();renderPrep()});
+$('#goPlay').addEventListener('click',()=>{S.c=0;S.ph=0;S.turns={};S.firstTurn=true;save();tab('play')});
+
+/* ---------- JUGAR ---------- */
+function cycles(){const a=[];LV.forEach(([k,l],i)=>{for(let j=0;j<S.cyc[i];j++)a.push(i)});if(S.vUp&&!S.first)a.push(3);return a}
+const smcNow=()=>SMC[S.first?'alpha':S.smc];
+function phaseBody(){
+ const cy=cycles(),lv=cy[Math.min(S.c,cy.length-1)],last=S.c>=cy.length-1,sm=smcNow();
+ const T=S.turns;
+ if(S.ph===0)return `<h3>1. Fase de Intel</h3>
+ <label class="chk"><input type="checkbox"><span>Lee las reglas especiales de <b>${sm.n}</b> (lado derecho de la carta): ${sm.sp}</span></label>
+ <label class="chk"><input type="checkbox"><span>Mira el objetivo de arriba del mazo: su color es el nivel de seguridad actual (<b class="${(LV[lv]||LV[2])[0]}">${lv===3?'Oro · Mother’s Ghost':LV[lv][1]}</b>).</span></label>
+ <label class="chk"><input type="checkbox"><span>Lee el <b>GOAL</b>; haz su <b>SETUP</b> ahora (si tiene) y repasad sus <b>RULES</b>. No miréis el reverso (Success/Fail); sí podéis ver el frente de todos los objetivos del mazo.</span></label>
+ ${lv===3?'<div class="warn">Mother’s Ghost tiene un objetivo de <b>EARLY TERMINATION</b>: en cuanto lo cumpláis, dad la vuelta y resolved SUCCESS sin terminar la fase de comandos.</div>':''}
+ ${S.vPack&&S.c>0?'<label class="chk"><input type="checkbox"><span>Paquetes: baraja los paquetes descartados boca abajo y ponlos boca arriba en espacios al azar (puede haber varios en un espacio).</span></label>':''}
+ <label class="chk"><input type="checkbox"><span>El Decker activo decide si se queda la ficha (juega primero) o se la pasa a otro.</span></label>
+ <button class="pri" data-ph="1">Ir a la fase de comandos →</button>`;
+ if(S.ph===1){
+  const all=S.dk.every(c=>(T[c]||0)>=3);
+  return `<h3>2. Fase de comandos <small class="note">3 turnos por Decker, en cualquier orden</small></h3>
+ <div class="turns">${S.dk.map(c=>`<div class="tr ${S.act===c?'act':''}"><button class="pill" data-act="${c}" aria-pressed="${S.act===c}">${dt(c)}${esc(name(c))}</button><div class="pips">${[1,2,3].map(i=>`<button data-tn="${c}" data-i="${i}" class="${(T[c]||0)>=i?'on':''}" aria-label="Turno ${i} de ${COL[c]}">${i}</button>`).join('')}</div></div>`).join('')}</div>
+ <p class="note">Toca el nombre para marcar el Decker activo y el número al terminar cada turno.</p>
+ <h3 style="margin-top:12px">Turno de ${dt(S.act)} ${esc(name(S.act))} · ${Math.min((T[S.act]||0)+1,3)}º</h3>
+ <label class="chk"><input type="checkbox"><span><b>a. Inicio de turno</b>: efectos “Start of Turn” de la carta SMC, el objetivo y tu perfil (tú eliges el orden).${sm.n==='Alpha-Moby'?' Alpha-Moby: 1 chispa negra en tu espacio.':sm.n==='Mother'?' Mother: 1 chispa negra en tu espacio de entrada.':''}</span></label>
+ <label class="chk"><input type="checkbox"><span><b>b. Aparición</b>: genera las chispas del nivel actual con el panel de la derecha${S.firstTurn?' — <b>se salta en el primer turno de la partida</b>':''}.</span></label>
+ <label class="chk"><input type="checkbox"><span><b>c. Acciones</b>: juega cartas por sus comandos o por su palabra clave, tantas acciones como quieras.</span></label>
+ <label class="chk"><input type="checkbox"><span><b>d. Fin de turno</b>: descarta la mano; puedes guardar <b>1</b> carta (no en tu 3er turno${!S.first&&Object.values(S.side).includes('alt')?'; Kelly Nexus guarda 2 más en sus dos primeros':''}). Resuelve efectos “End of Turn”.</span></label>
+ <label class="chk"><input type="checkbox"><span><b>e. Robo</b>: roba 5 (si no puedes, ya has hecho tus 3 turnos: descarta lo que tengas).</span></label>
+ <label class="chk"><input type="checkbox"><span><b>f. Reponer</b>: rellena los huecos de la zona de mejoras hasta 4. Pasa la ficha de activo a cualquiera con cartas (puedes quedártela).</span></label>
+ <div class="row" style="margin-top:8px"><button data-endturn="1">Terminar turno de ${COL[S.act]}</button>${all?'<button class="pri" data-ph="2">Ir a la fase del SMC →</button>':''}</div>`}
+ if(S.ph===2)return `<h3>3. Fase del SMC <small class="note">el último Decker activo sigue siéndolo</small></h3>
+ <label class="chk"><input type="checkbox"><span><b>a. Ataque del SMC</b>: en cada espacio con programa rojo ${dt('r')} y chispa o guardián, haz Infectar sin pagar comandos, a muerte, hasta que falte uno de los dos${sm.n==='Sentinel'?' (<b>Sentinel</b> sustituye esto por su regla especial)':''}. Después: los guardianes quitan todos los programas e instalaciones de su espacio; las chispas quitan los programas. Los avatares no se ven afectados.</span></label>
+ <label class="chk"><input type="checkbox"><span><b>b. Resolver objetivo</b>: comprueba el GOAL, da la vuelta a la carta y gírala dejando arriba SUCCESS o FAIL. Sigue sus instrucciones en orden y devuelve a la reserva las piezas que hubiera sobre la carta.</span></label>
+ ${sm.n==='Sentinel'?'<div class="warn">Contra Sentinel, fallar cualquier objetivo es perder la partida.</div>':''}
+ ${last?'<div class="tip"><b>Último objetivo</b>: la partida termina como diga su reverso. Si cumplís el GOAL del oro final, ganáis.</div>':`<label class="chk"><input type="checkbox"><span><b>c. Mover chispas</b>: sigue las flechas de la parte central de la carta, de izquierda a derecha. Por cada flecha, en el servidor de su color: si apunta arriba, mueve todas las chispas del espacio de número <b>más bajo</b> con chispas un espacio hacia arriba; si apunta abajo, las del <b>más alto</b> un espacio hacia abajo. Una a una; saltan los guardianes; 6↔1 en bucle; si llegan a 3, se transforman.</span></label>`}
+ ${last?'<div class="row"><button data-reset="1">Nueva partida</button></div>':'<button class="pri" data-ph="3">Ir a la fase de refresco →</button>'}`;
+ return `<h3>4. Fase de refresco</h3>
+ <label class="chk"><input type="checkbox"><span>Descarta el objetivo actual y revela el siguiente (sin hacer aún su SETUP).</span></label>
+ <label class="chk"><input type="checkbox"><span>Si queréis, refresca la zona de mejoras: las 4 al fondo del mazo y saca 4 nuevas (todo o nada).</span></label>
+ <label class="chk"><input type="checkbox"><span>Cada Decker baraja su pila de descarte (15 cartas) como nuevo mazo y roba 5.</span></label>
+ <button class="pri" data-next="1">Empezar ciclo ${S.c+2} →</button>`;
+}
+function renderPlay(){
+ const cy=cycles();if(S.c>=cy.length)S.c=cy.length-1;const lv=cy[S.c];
+ $('#cycTitle').textContent=`Ciclo ${S.c+1} de ${cy.length} · contra ${smcNow().n}`;
+ $('#lvl').innerHTML=cy.map((l,i)=>`<div class="${i===S.c?'cur':i<S.c?'ok':''} ${l===3?'au':LV[l][0]}">${i+1}. ${l===3?'Mother’s Ghost':LV[l][1]}</div>`).join('');
+ $('#phases').innerHTML=PH.map((p,i)=>`<button data-ph="${i}" aria-pressed="${S.ph===i}">${p}</button>`).join('');
+ $('#phaseBody').innerHTML=phaseBody();
+ const sm=smcNow(),k=S.first?'alpha':S.smc,key=k+(lv);
+ const def=sm.spawn?[sm.spawn[Math.min(lv,2)],0]:[1,0];
+ const sp=S.spawn[key]||(sm.n==='Logi'?[0,def[0]]:def);
+ $('#spK').value=sp[0];$('#spW').value=sp[1];
+ const lvName=lv===3?'oro (Mother’s Ghost)':LV[lv][1].toLowerCase();
+ const dn={both:'Se tiran dado de servidor y dado negro.',srv:'Solo dado de servidor; el espacio lo decide la regla del SMC.',blk:'Solo dado negro; el servidor es el del Decker activo.',none:'Sin dados: aplica la regla especial del SMC.'}[sm.d];
+ $('#spNote').innerHTML=`Nivel ${lvName}: copia los puntos del hexágono ${lvName} de “Spawn step” de la carta${sm.spawn?' (Alpha-Moby: 0 en cobre)':''}. ${dn}${S.vUp?' Con SMC mejorado, mira también su regla de aparición.':''}`;
+ const I=S.inf;['iCmd','iPrg','iAdj','iX','rSp','rAdj','rX'].forEach(id=>$('#'+id).value=I[id]??0);
+ $('#iIns').checked=!!I.iIns;$('#rGu').checked=!!I.rGu;$('#iOsh').checked=!!I.iOsh;
+ infCalc();
+}
+$('#phases').addEventListener('click',e=>{const b=e.target.closest('[data-ph]');if(b){S.ph=+b.dataset.ph;save();renderPlay()}});
+$('#phaseBody').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.ph){S.ph=+d.ph}
+ else if(d.act){S.act=d.act}
+ else if(d.tn){const c=d.tn,i=+d.i;S.turns[c]=(S.turns[c]||0)>=i?i-1:i;S.firstTurn=false}
+ else if(d.endturn){S.turns[S.act]=Math.min(3,(S.turns[S.act]||0)+1);S.firstTurn=false;const nx=S.dk.find(c=>(S.turns[c]||0)<3);if((S.turns[S.act]||0)>=3&&nx)S.act=nx}
+ else if(d.next){S.c++;S.ph=0;S.turns={}}
+ else if(d.reset){S.c=0;S.ph=0;S.turns={};S.firstTurn=true;tab('prep')}
+ save();renderPlay();window.scrollTo({top:Math.min(scrollY,$('#play').offsetTop)})});
+$('#phaseBody').addEventListener('change',e=>{const l=e.target.closest('.chk');if(l)l.classList.toggle('done',e.target.checked)});
+function spKey(){const cy=cycles();return (S.first?'alpha':S.smc)+cy[S.c]}
+['spK','spW'].forEach((id,i)=>$('#'+id).addEventListener('change',e=>{const k=spKey();const v=[+$('#spK').value||0,+$('#spW').value||0];S.spawn[k]=v;save()}));
+const SV=['r','b','g','y','p','A'];
+const d6=()=>1+Math.floor(Math.random()*6);
+function one(col){
+ const sm=smcNow();let s=null,n=null;
+ if(sm.d==='both'||sm.d==='srv'){s=SV[d6()-1];if(s==='A')s='A'}
+ if(sm.d==='both'||sm.d==='blk')n=d6();
+ return {s,n,col};
+}
+function show(list){
+ const r=list[list.length-1];const h=$('#hex');
+ const sc=r?.s==='A'?null:r?.s;
+ h.style.background=sc?`var(--${sc})`:'#59606a';
+ h.textContent=r&&r.n?r.n:(r?'·':'?');
+ $('#rolls').innerHTML=list.map((x,i)=>`<span>${dt(x.col)} ${i+1}: ${x.s?(x.s==='A'?'servidor del activo':hx(x.s)+' '+SRV[x.s]):(smcNow().d==='blk'?'servidor del activo':'regla SMC')} · ${x.n?'espacio '+x.n:'espacio por regla'}</span>`).join('');
+}
+$('#roll').addEventListener('click',()=>{const k=+$('#spK').value||0,w=+$('#spW').value||0;const L=[];for(let i=0;i<k;i++)L.push(one('k'));for(let i=0;i<w;i++)L.push(one('w'));if(!L.length){$('#rolls').innerHTML='<span>No aparecen chispas este nivel.</span>';$('#hex').textContent='0';return}show(L)});
+$('#roll1').addEventListener('click',()=>show([one(+$('#spW').value>0&&!(+$('#spK').value)?'w':'k')]));
+
+/* infect */
+function infCalc(){
+ const I=S.inf;const a=(+I.iCmd||0)+(+I.iPrg||0)+(I.iIns?4:0)+(+I.iAdj||0)+(I.iOsh?1:0)+(+I.iX||0);
+ const b=(+I.rSp||0)+(I.rGu?4:0)+(+I.rAdj||0)+(+I.rX||0);
+ let w=0;for(let x=1;x<=6;x++)for(let y=1;y<=6;y++)if(x+a>y+b)w++;
+ const p=Math.round(w/36*100);$('#pWin').textContent=`${p}% (+${a} contra +${b})`;$('#pBar').style.width=p+'%';return [a,b];
+}
+['iCmd','iPrg','iAdj','iX','rSp','rAdj','rX'].forEach(id=>$('#'+id).addEventListener('input',e=>{S.inf[id]=+e.target.value||0;save();infCalc()}));
+['iIns','rGu','iOsh'].forEach(id=>$('#'+id).addEventListener('change',e=>{S.inf[id]=e.target.checked;save();infCalc()}));
+$('#iRoll').addEventListener('click',()=>{const [a,b]=infCalc();const r=d6(),k=d6();const A=r+a,B=k+b;
+ $('#iOut').textContent=`Rojo ${r} → ${A} · Negro ${k} → ${B}: ${A>B?'¡GANAS! Quita todas las chispas y guardianes del espacio.':'Pierdes: quita 1 programa rojo.'}`});
+
+/* ---------- REFERENCIA ---------- */
+const REF=[
+['Conceptos clave',['Red = 5 losetas de servidor de 6 espacios (1-6). Tu <b>servidor propio</b> es el de tu color; su espacio 6 es tu <b>entrada</b>.','“Tu espacio / tu servidor” = donde estás (o tu fantasma, si haces fantasma).','Espacio <b>cerrado</b>: tiene vecino en sus 6 lados. <b>Abierto</b>: le falta al menos uno.','Servidor al azar: dado de servidor. Espacio al azar: dado negro.','Ganáis si cumplís el GOAL del último objetivo de oro. Cobre y plata no son obligatorios (salvo Sentinel).','<b>Derrota inmediata</b>: tener que colocar una chispa o un guardián y no quedar en la reserva.']],
+['Límite por espacio',['Máximo <b>3 programas de cada color básico</b> y <b>1 morado</b>.','Máximo <b>1 instalación</b>.','Lo que exceda vuelve a la reserva al instante (también lo que lleves al moverte).','Las piezas son limitadas; las de doble cara gastan también el otro color. Sin piezas, no puedes Subir/Instalar/Modificar de ese color.']],
+['Pagar acciones',['Declara, paga con cartas (las de una acción no se reparten entre acciones), resuelve y descarta.','Lo pagado de más se pierde.','<b>3 comandos cualesquiera = 1 morado</b>, que vale como cualquier color. Varias veces por acción.','Palabras clave: <b>Execute</b> (descarta y aplica), <b>Reveal</b> (enseña, aplica y vuelve a tu mano; 1 vez por turno), <b>Interrupt</b> (cuando diga la carta, incluso en turnos ajenos).']],
+['Acciones estándar',['<b>Mejorar (Upgrade)</b>: paga el coste de una carta de la zona de mejoras, métela en tu mano y sacrifica 1 de las jugadas (básica: fuera del juego; avanzada: a la zona de mejoras). Tu mazo siempre tiene 15.','<b>Subir (Upload)</b>: 3 comandos del mismo color = 1 programa de ese color en tu espacio, solo si no hay chispas ni guardianes. Morado: solo Rupert.','<b>Subida mejorada</b>: con instalación roja o amarilla en tu espacio, 1 comando = 1 programa de ese color, varias a la vez y aunque haya piezas del SMC.','<b>Instalar (Install)</b>: 1 comando + quitar 3 programas de ese color de tu espacio = 1 instalación. Sin piezas del SMC en el espacio.']],
+['Azul · Mover',['Paga ≥1 azul: 1 punto de movimiento por comando; 1 punto = 1 espacio adyacente. No se interrumpe con otras acciones.','Llevas hasta 3 programas iguales (o 1 morado); recoges y dejas por el camino. Nunca chispas (salvo Hettie).','<b>Pasarela</b>: entre espacios contiguos con programa/instalación azul, moverse es gratis (dentro de una acción Mover). Lo que llevas no forma pasarela.','<b>Teleporte</b>: desde un espacio con instalación azul, vas a cualquier espacio (gratis si el destino tiene azul).','Avatares no entran en espacios con guardián blanco; los fantasmas sí.']],
+['Verde · Empujar y fantasma',['<b>Empujar (Shift)</b>: por cada verde, empuja 1 programa o chispa de tu espacio a uno adyacente. Comprueba el límite tras cada empuje.','<b>Remoto</b>: en lugar de tu espacio, cualquier espacio con programa/instalación verde (puedes empujar ese mismo verde).','<b>Fantasma</b>: con tu avatar sobre instalación verde, cualquier acción puede hacerse desde otro espacio de ese servidor con tu ficha de fantasma. No cuesta nada extra; retira el fantasma al acabar.']],
+['Amarillo · Modificar',['Requisitos: en tu espacio ≥1 programa amarillo y ≥1 chispa, y <b>más</b> amarillos que chispas (o <b>igual</b> si hay instalación amarilla en tu servidor).','Paga 1 amarillo + 1 de cualquier color: quita 1 amarillo y 1 chispa y pon 1 programa del color de ese segundo comando.','Aunque el nuevo programa se pierda por el límite, la chispa desaparece.']],
+['Rojo · Infectar',['Necesitas ≥1 programa rojo en tu espacio. Paga ≥1 rojo.','Dado rojo + 1 por rojo pagado + 1 por programa rojo + 4 por instalación roja en el espacio + 1 por instalación roja adyacente.','Dado negro + 1 por chispa + 4 por guardián en el espacio + 1 por guardián adyacente.','<b>Mayor</b>: quita todas las piezas del SMC del espacio. Empate o menor: quita 1 programa rojo.','Calculadora en la pestaña Jugar.']],
+['Chispas',['Se colocan y mueven <b>de una en una</b>; tú eliges el orden.','Impiden Subir e Instalar normales; suman a la resistencia; atacan en la fase del SMC.','<b>Transformación</b>: 3 chispas en un espacio → 1 guardián (blanco si alguna era blanca); se quitan todas las demás piezas del espacio.','<b>Explosión</b>: chispa que entra con un guardián se retira y pone 1 chispa de su color en cada adyacente (puede encadenar).','<b>Blancas</b>: capturan 1 programa de su espacio (se apila encima; ya no cuenta como programa; al quitarla se va también). Se captura después de explosiones y transformaciones.']],
+['Guardianes',['Inmóviles salvo efecto. Al entrar, quitan todas las demás piezas del espacio.','Solo se quitan con Infectar o efectos de cartas.','<b>Blancos</b>: ningún avatar puede estar en su espacio; si ocurre, el avatar va a un espacio al azar. El fantasma sí puede.','Dos guardianes vecinos = riesgo de explosión en cadena y derrota.']],
+['Morado',['Comando morado = comodín.','Programa morado: solo Rupert Stanz lo pone en juego. Máximo 1 por espacio. En una acción cuenta como el color que elijas.']],
+['Consejos del manual',['Si dudas, relee el objetivo actual.','Mejora cartas a menudo, incluso varias por turno.','Subir programas casi nunca es mala idea.','Nada de Subir/Instalar con piezas del SMC en el espacio, y siempre 15 cartas entre mazo, descarte y mano.']]
+];
+$('#refGrid').innerHTML=REF.map(([t,l])=>`<div class="card"><h3>${t}</h3><ul>${l.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('');
+const DK2=[
+['Oshin Noro (rojo, principal)',DECK.r.ab],['Monty Quantum (verde, principal)',DECK.g.ab+' En una instalación verde también puede hacer fantasma normal.'],['Tilda Sweet (amarillo, principal)',DECK.y.ab],['Hettie Magnetic (azul, principal)',DECK.b.ab+' El límite de 3 por color sigue aplicando.'],['Rupert Stanz (morado)',DECK.p.ab],
+['Leiko Mori (morado)','Elige su tipo inicial justo antes del paso 4e; puede poner un programa de ese color en su perfil como recordatorio. No puede poner morados en juego.'],
+['Tokyo Black','Solo puede recolocar la loseta en la que está (avatar o fantasma), siguiendo las reglas de montaje: tocar con ≥2 espacios y misma orientación.'],
+['Kelly Nexus','Puede guardar 2 cartas más al final de sus dos primeros turnos de cada ciclo; ninguna en el tercero.'],
+['Techno Twins','Dos avatares con la misma entrada que actúan por separado: cada acción la hace uno de ellos.'],
+['Angel Nitrate','Desvía a un espacio adyacente las chispas que fueran a entrar en su espacio, antes de entrar: evita explosiones y transformaciones.']];
+$('#smcGrid').innerHTML=Object.values(SMC).map(s=>`<div class="card"><h3>${s.n}</h3><p style="margin:0">${s.sp}</p>${s.setup?`<p class="note">Setup: ${s.setup}</p>`:''}</div>`).join('')+
+ `<div class="card"><h3>SMC mejorado (2.0 / 2.1)</h3><p style="margin:0">Se pone junto al SMC; aplican sus reglas y las de la carta base. Añade un ciclo de oro final contra un objetivo de Mother’s Ghost al azar, al fondo del mazo. Afecta a la aparición de chispas de cada turno. Mother’s Ghost actúa como guardián blanco.</p></div>`+
+ DK2.map(([t,x])=>`<div class="card"><h3>${t}</h3><p style="margin:0">${x}</p></div>`).join('')+
+ `<div class="card"><h3>Objetivos: aclaraciones útiles</h3><ul><li>“Cada servidor propio” = solo los de los colores de los Deckers en juego.</li><li>Si se pide un número exacto de piezas, solo cuentan esas; otras pueden estar.</li><li>404 Not Found: afecta a toda chispa colocada en la fase de comandos, también por explosión.</li><li>HackMan: actúa como guardián blanco; las chispas negras actúan como blancas hasta resolver la carta.</li><li>Resto: apéndice, pp. 26-27.</li></ul></div>`;
+
+/* ---------- pestañas ---------- */
+const TABS=['prep','play','ref','smc'];
+function tab(id){TABS.forEach(t=>{$('#'+t).hidden=t!==id;$('#t-'+t).setAttribute('aria-selected',t===id)});if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);if(id==='play')renderPlay();if(id==='prep')renderPrep()}
+document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('[role=tab]');if(b)tab(b.id.slice(2))});
+document.querySelector('nav').addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;const i=TABS.findIndex(t=>$('#t-'+t).getAttribute('aria-selected')==='true');const n=TABS[(i+(e.key==='ArrowRight'?1:3))%4];tab(n);$('#t-'+n).focus()});
+function renderAll(){renderPrep();renderPlay()}
+renderAll();
+const h=location.hash.slice(1);tab(TABS.includes(h)?h:'prep');
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(TABS.includes(h))tab(h)});
+}
+</script>
+</body>
+</html>
